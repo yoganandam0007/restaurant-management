@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Order Management</h1>
+            <p class="text-muted small mb-0">Track every order from table to kitchen to bill.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('main.kitchen_display') }}" class="btn btn-outline-secondary"><i class="bi bi-fire me-1"></i>Kitchen Display</a>
+            <a href="{{ url_for('main.order_create') }}" class="btn btn-brand"><i class="bi bi-plus-circle me-1"></i>New Order</a>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a href="{{ url_for('main.orders_list') }}" class="btn btn-sm {% if not status_filter %}btn-dark{% else %}btn-outline-dark{% endif %}">All</a>
+        {% for val, label in status_choices %}
+        <a href="{{ url_for('main.orders_list', status=val) }}" class="btn btn-sm {% if status_filter == val %}btn-brand{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="card-clean p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                    <tr>
+                        <th>Order #</th>
+                        <th>Table</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Created</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td class="fw-semibold">{{ o.order_number }}</td>
+                        <td>{{ o.table.table_number if o.table else 'Takeaway' }}</td>
+                        <td>{{ o.customer.full_name if o.customer else 'Walk-in' }}</td>
+                        <td>{{ o.items|length }} lines</td>
+                        <td class="fw-bold">{{ restaurant.currency }}{{ '%.2f'|format(o.total_amount) }}</td>
+                        <td>
+                            <span class="badge {% if o.status == 'completed' %}bg-success{% elif o.status == 'ready' %}bg-info text-dark{% elif o.status == 'preparing' %}bg-primary{% elif o.status == 'cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %} text-capitalize">
+                                {{ o.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if o.payment_status == 'paid' %}bg-success{% else %}bg-secondary{% endif %} text-capitalize">
+                                {{ o.payment_status }}
+                            </span>
+                        </td>
+                        <td class="small text-muted">{{ o.created_at.strftime('%b %d, %I:%M %p') }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('main.order_detail', order_id=o.id) }}" class="btn btn-sm btn-outline-primary">Open</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="9" class="text-center text-muted py-4">No orders found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Menu Categories{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 fw-bold mb-0">Menu Categories</h1>
+        <a href="{{ url_for('main.menu_list', all=1) }}" class="btn btn-outline-secondary btn-sm">&larr; Back to Menu</a>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card-clean p-4">
+                <h5 class="fw-bold mb-3">Add Category</h5>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Name *</label>
+                        <input type="text" name="name" class="form-control" required placeholder="e.g. Seafood Specials">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea name="description" class="form-control" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-brand w-100">Create Category</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="card-clean p-4">
+                <h5 class="fw-bold mb-3">Existing Categories</h5>
+                <div class="list-group list-group-flush">
+                    {% for cat in categories %}
+                    <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">{{ cat.name }} <span class="badge bg-light text-dark ms-1">{{ cat.items|length }} items</span></div>
+                            <div class="small text-muted">{{ cat.description or '—' }}</div>
+                        </div>
+                        <form method="POST" action="{{ url_for('main.menu_category_delete', cat_id=cat.id) }}" onsubmit="return confirm('Delete this category?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div class="text-muted text-center py-3">No categories yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

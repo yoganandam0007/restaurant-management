@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Our Menu</h1>
+            <p class="text-muted small mb-0">Filter by category, dietary preference, or dish name.</p>
+        </div>
+        {% if current_user.is_authenticated and current_user.is_manager %}
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('main.menu_categories') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-tags me-1"></i>Categories</a>
+            <a href="{{ url_for('main.menu_item_create') }}" class="btn btn-brand btn-sm"><i class="bi bi-plus-circle me-1"></i>Add Dish</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <form method="GET" class="card-clean p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Search</label>
+                <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search dishes...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Category</label>
+                <select name="category" class="form-select form-select-sm">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Dietary</label>
+                <select name="diet" class="form-select form-select-sm">
+                    <option value="">Any</option>
+                    <option value="veg" {% if selected_diet == 'veg' %}selected{% endif %}>Vegetarian</option>
+                    <option value="vegan" {% if selected_diet == 'vegan' %}selected{% endif %}>Vegan</option>
+                    <option value="gf" {% if selected_diet == 'gf' %}selected{% endif %}>Gluten-Free</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-brand btn-sm flex-grow-1">Filter</button>
+                <a href="{{ url_for('main.menu_list') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </div>
+        {% if current_user.is_authenticated %}
+        <div class="form-check form-check-inline mt-2 mb-0">
+            <input class="form-check-input" type="checkbox" name="all" value="1" id="showAll" {% if show_all %}checked{% endif %} onchange="this.form.submit()">
+            <label class="form-check-label small text-muted" for="showAll">Show unavailable items (staff)</label>
+        </div>
+        {% endif %}
+    </form>
+
+    <div class="row g-3">
+        {% for item in items %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card-clean hover-lift h-100 p-3 d-flex flex-column {% if not item.is_available %}opacity-75{% endif %}">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="badge {% if item.is_vegetarian %}badge-veg{% else %}badge-nonveg{% endif %}">
+                            {% if item.is_vegetarian %}Veg{% else %}Non-Veg{% endif %}
+                        </span>
+                        {% if item.is_vegan %}<span class="badge badge-vegan">Vegan</span>{% endif %}
+                        {% if item.is_gluten_free %}<span class="badge badge-gf">GF</span>{% endif %}
+                        {% if not item.is_available %}<span class="badge bg-dark">Unavailable</span>{% endif %}
+                    </div>
+                    <span class="fw-bold text-brand fs-6">{{ restaurant.currency }}{{ '%.2f'|format(item.price) }}</span>
+                </div>
+                <h5 class="fw-bold mb-1">{{ item.name }}</h5>
+                <p class="text-muted small flex-grow-1 mb-2">{{ item.description }}</p>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top small text-muted">
+                    <span>{{ item.category.name }} &middot; {{ item.preparation_time }} min</span>
+                    {% if current_user.is_authenticated and current_user.is_manager %}
+                    <div class="d-flex gap-1">
+                        <a href="{{ url_for('main.menu_item_edit', item_id=item.id) }}" class="btn btn-sm btn-outline-primary py-0 px-2" title="Edit"><i class="bi bi-pencil"></i></a>
+                        <form method="POST" action="{{ url_for('main.menu_item_toggle', item_id=item.id) }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Toggle Availability"><i class="bi bi-toggle-on"></i></button>
+                        </form>
+                        <form method="POST" action="{{ url_for('main.menu_item_delete', item_id=item.id) }}" class="d-inline" onsubmit="return confirm('Delete this dish?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Delete"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5 text-muted">No dishes match your filter.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

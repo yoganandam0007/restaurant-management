@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}{{ customer.full_name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">{{ customer.full_name }}</h1>
+            <p class="text-muted small mb-0">
+                <i class="bi bi-telephone me-1"></i>{{ customer.phone }}
+                {% if customer.email %} &middot; <i class="bi bi-envelope me-1"></i>{{ customer.email }}{% endif %}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('main.customer_edit', customer_id=customer.id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>Edit Profile</a>
+            <a href="{{ url_for('main.customers_list') }}" class="btn btn-outline-secondary btn-sm">&larr; All Customers</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card-clean p-3"><div class="small text-muted">Total Bookings</div><div class="h4 fw-bold mb-0">{{ bookings|length }}</div></div></div>
+        <div class="col-md-4"><div class="card-clean p-3"><div class="small text-muted">Total Orders</div><div class="h4 fw-bold mb-0">{{ orders|length }}</div></div></div>
+        <div class="col-md-4"><div class="card-clean p-3"><div class="small text-muted">Lifetime Spend</div><div class="h4 fw-bold text-brand mb-0">{{ restaurant.currency }}{{ '%.2f'|format(customer.total_spent) }}</div></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card-clean p-4">
+                <h5 class="fw-bold mb-3">Order History</h5>
+                <div class="list-group list-group-flush">
+                    {% for o in orders %}
+                    <a href="{{ url_for('main.order_detail', order_id=o.id) }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between">
+                        <div>
+                            <div class="fw-semibold">{{ o.order_number }}</div>
+                            <div class="small text-muted">{{ o.created_at.strftime('%b %d, %Y %I:%M %p') }}</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold">{{ restaurant.currency }}{{ '%.2f'|format(o.total_amount) }}</div>
+                            <span class="badge bg-secondary text-capitalize">{{ o.status }}</span>
+                        </div>
+                    </a>
+                    {% else %}
+                    <div class="text-muted text-center py-3">No orders yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card-clean p-4">
+                <h5 class="fw-bold mb-3">Booking History</h5>
+                <div class="list-group list-group-flush">
+                    {% for b in bookings %}
+                    <div class="list-group-item px-0 d-flex justify-content-between">
+                        <div>
+                            <div class="fw-semibold">Table {{ b.table.table_number }} ({{ b.number_of_guests }} guests)</div>
+                            <div class="small text-muted">{{ b.booking_date.strftime('%b %d, %Y') }} at {{ b.booking_time.strftime('%I:%M %p') }}</div>
+                        </div>
+                        <span class="badge bg-info text-dark text-capitalize align-self-center">{{ b.status.replace('_', ' ') }}</span>
+                    </div>
+                    {% else %}
+                    <div class="text-muted text-center py-3">No bookings yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

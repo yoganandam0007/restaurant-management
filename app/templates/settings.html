@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="card-clean p-4 mx-auto" style="max-width: 680px;">
+        <h1 class="h3 fw-bold mb-1">Restaurant Settings</h1>
+        <p class="text-muted small mb-4">Configure branding, contact details, currency, and tax rate.</p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+                {% for key, label in fields %}
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">{{ label }}</label>
+                    <input type="text" name="{{ key }}" class="form-control" value="{{ values.get(key, '') }}">
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-brand px-4">Save Settings</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="card-clean p-4 p-md-5 mx-auto" style="max-width: 440px;">
+        <div class="text-center mb-4">
+            <div class="navbar-brand-icon mx-auto mb-2" style="width:48px;height:48px;font-size:1.4rem;">
+                <i class="bi bi-lock-fill"></i>
+            </div>
+            <h2 class="h4 fw-bold mb-1">Staff Login</h2>
+            <p class="text-muted small mb-0">Sign in to manage {{ restaurant.name }}</p>
+        </div>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Username or Email</label>
+                <input type="text" name="username" class="form-control" required autofocus placeholder="admin">
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Password</label>
+                <input type="password" name="password" class="form-control" required placeholder="••••••••">
+            </div>
+            <div class="mb-3 form-check">
+                <input type="checkbox" name="remember" class="form-check-input" id="remember">
+                <label class="form-check-label small" for="remember">Keep me signed in for 7 days</label>
+            </div>
+            <button type="submit" class="btn btn-brand w-100 py-2 fw-semibold">Sign In</button>
+        </form>
+
+        <div class="mt-4 p-3 rounded-3 bg-brand-soft small text-muted">
+            <div class="fw-semibold text-dark mb-1">Demo Credentials (after seeding):</div>
+            <div>Admin: <code>admin</code> / <code>admin123</code></div>
+            <div>Manager: <code>manager</code> / <code>manager123</code></div>
+            <div>Staff: <code>staff</code> / <code>staff123</code></div>
+        </div>
+
+        <p class="text-center small text-muted mt-3 mb-0">
+            Need an account? <a href="{{ url_for('auth.register') }}" class="text-brand fw-semibold">Register here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

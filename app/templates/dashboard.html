@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Operations Dashboard</h1>
+            <p class="text-muted small mb-0">Live snapshot of orders, tables, bookings, and revenue.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('main.order_create') }}" class="btn btn-brand"><i class="bi bi-plus-circle me-1"></i>New Order</a>
+            <a href="{{ url_for('main.booking_create') }}" class="btn btn-outline-brand"><i class="bi bi-calendar-plus me-1"></i>New Booking</a>
+            <a href="{{ url_for('main.kitchen_display') }}" class="btn btn-outline-secondary"><i class="bi bi-fire me-1"></i>Kitchen View</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card-clean p-3 d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-currency-rupee"></i></div>
+                <div>
+                    <div class="text-muted small">Total Paid Revenue</div>
+                    <div class="h4 fw-bold mb-0">{{ restaurant.currency }}{{ '%.2f'|format(kpis.total_revenue) }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card-clean p-3 d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-brand-soft text-brand"><i class="bi bi-receipt-cutoff"></i></div>
+                <div>
+                    <div class="text-muted small">Active Orders</div>
+                    <div class="h4 fw-bold mb-0">{{ kpis.active_orders }} <span class="text-muted fs-6 fw-normal">/ {{ kpis.today_orders }} today</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card-clean p-3 d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-grid-3x3-gap"></i></div>
+                <div>
+                    <div class="text-muted small">Available Tables</div>
+                    <div class="h4 fw-bold mb-0">{{ kpis.available_tables }} <span class="text-muted fs-6 fw-normal">/ {{ kpis.total_tables }}</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card-clean p-3 d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-calendar-check"></i></div>
+                <div>
+                    <div class="text-muted small">Today's Bookings</div>
+                    <div class="h4 fw-bold mb-0">{{ kpis.today_bookings }} <span class="text-muted fs-6 fw-normal">({{ kpis.total_customers }} guests DB)</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card-clean p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">7-Day Revenue Trend</h5>
+                    <a href="{{ url_for('billing.reports') }}" class="small text-brand text-decoration-none">Full Reports &rarr;</a>
+                </div>
+                <canvas id="revenueChart" height="110"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card-clean p-4 h-100">
+                <h5 class="fw-bold mb-3">Top Selling Dishes</h5>
+                <canvas id="topItemsChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card-clean p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Recent Orders</h5>
+                    <a href="{{ url_for('main.orders_list') }}" class="small text-brand text-decoration-none">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Order #</th>
+                                <th>Table</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td><a href="{{ url_for('main.order_detail', order_id=order.id) }}" class="fw-semibold text-decoration-none">{{ order.order_number }}</a></td>
+                                <td>{{ order.table.table_number if order.table else 'Takeaway' }}</td>
+                                <td class="fw-semibold">{{ restaurant.currency }}{{ '%.2f'|format(order.total_amount) }}</td>
+                                <td><span class="badge bg-secondary text-capitalize">{{ order.status }}</span></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No orders yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card-clean p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Upcoming Bookings</h5>
+                    <a href="{{ url_for('main.bookings_list') }}" class="small text-brand text-decoration-none">View All</a>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for b in upcoming_bookings %}
+                    <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">{{ b.customer.full_name }} &middot; Table {{ b.table.table_number }}</div>
+                            <div class="small text-muted">{{ b.booking_date.strftime('%b %d') }} at {{ b.booking_time.strftime('%I:%M %p') }} &middot; {{ b.number_of_guests }} guests</div>
+                        </div>
+                        <span class="badge {% if b.status == 'confirmed' %}bg-success{% else %}bg-warning text-dark{% endif %} text-capitalize">{{ b.status }}</span>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-3">No upcoming bookings.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+fetch("{{ url_for('main.api_sales_data') }}")
+    .then(r => r.json())
+    .then(data => {
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'line',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Revenue ({{ restaurant.currency }})',
+                    data: data.revenue,
+                    borderColor: '#9a3412',
+                    backgroundColor: 'rgba(249, 115, 22, 0.14)',
+                    tension: 0.35,
+                    fill: true,
+                    pointRadius: 4
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+
+        new Chart(document.getElementById('topItemsChart'), {
+            type: 'doughnut',
+            data: {
+                labels: data.top_items.labels,
+                datasets: [{
+                    data: data.top_items.data,
+                    backgroundColor: ['#9a3412', '#ea580c', '#f59e0b', '#16a34a', '#2563eb']
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    });
+</script>
+{% endblock %}

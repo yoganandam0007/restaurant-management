@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Billing & Invoices{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Billing &amp; Invoices</h1>
+            <p class="text-muted small mb-0">Generate bills, record payments, and export PDF invoices.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('billing.reports') }}" class="btn btn-outline-brand btn-sm"><i class="bi bi-bar-chart-line me-1"></i>Reports</a>
+            <a href="{{ url_for('billing.export_sales_excel') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+            <a href="{{ url_for('billing.export_sales_pdf') }}" class="btn btn-outline-danger btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card-clean p-3">
+                <div class="small text-muted">Total Collected (Paid)</div>
+                <div class="h4 fw-bold text-success mb-0">{{ restaurant.currency }}{{ '%.2f'|format(total_paid) }}</div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card-clean p-3">
+                <div class="small text-muted">Pending Balance</div>
+                <div class="h4 fw-bold text-warning-emphasis mb-0">{{ restaurant.currency }}{{ '%.2f'|format(total_pending) }}</div>
+            </div>
+        </div>
+    </div>
+
+    {% if unbilled_orders %}
+    <div class="card-clean p-4 mb-4 border-warning">
+        <h5 class="fw-bold mb-3">Orders Ready for Billing</h5>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr class="small text-muted">
+                        <th>Order #</th>
+                        <th>Table</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in unbilled_orders %}
+                    <tr>
+                        <td class="fw-semibold">{{ o.order_number }}</td>
+                        <td>{{ o.table.table_number if o.table else 'Takeaway' }}</td>
+                        <td><span class="badge bg-secondary text-capitalize">{{ o.status }}</span></td>
+                        <td class="fw-semibold">{{ restaurant.currency }}{{ '%.2f'|format(o.total_amount) }}</td>
+                        <td class="text-end">
+                            <form method="POST" action="{{ url_for('billing.generate_invoice', order_id=o.id) }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-brand">Generate Invoice</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card-clean p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+            <h5 class="fw-bold mb-0">Invoices</h5>
+            <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('billing.invoices_list') }}" class="btn {% if not status_filter %}btn-dark{% else %}btn-outline-dark{% endif %}">All</a>
+                <a href="{{ url_for('billing.invoices_list', status='paid') }}" class="btn {% if status_filter == 'paid' %}btn-success{% else %}btn-outline-success{% endif %}">Paid</a>
+                <a href="{{ url_for('billing.invoices_list', status='pending') }}" class="btn {% if status_filter == 'pending' %}btn-warning{% else %}btn-outline-warning{% endif %}">Pending</a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Order #</th>
+                        <th>Subtotal</th>
+                        <th>Tax</th>
+                        <th>Total</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in invoices %}
+                    <tr>
+                        <td class="fw-semibold">{{ inv.invoice_number }}</td>
+                        <td>{{ inv.order.order_number if inv.order else '—' }}</td>
+                        <td>{{ restaurant.currency }}{{ '%.2f'|format(inv.total_amount) }}</td>
+                        <td class="small text-muted">{{ restaurant.currency }}{{ '%.2f'|format(inv.tax_amount) }}</td>
+                        <td class="fw-bold text-brand">{{ restaurant.currency }}{{ '%.2f'|format(inv.final_amount) }}</td>
+                        <td class="text-uppercase small">{{ inv.payment_method or '—' }}</td>
+                        <td><span class="badge {% if inv.payment_status == 'paid' %}bg-success{% else %}bg-warning text-dark{% endif %} text-uppercase">{{ inv.payment_status }}</span></td>
+                        <td class="text-end">
+                            <a href="{{ url_for('billing.view_invoice', invoice_id=inv.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                            <a href="{{ url_for('billing.invoice_pdf', invoice_id=inv.id) }}" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-pdf"></i></a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">No invoices yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

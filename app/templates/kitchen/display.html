@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Kitchen Display{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-fire text-brand me-2"></i>Kitchen Display System (KDS)</h1>
+            <p class="text-muted small mb-0">Active kitchen tickets &middot; auto-refreshes every 30 seconds.</p>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" onclick="location.reload()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh Now</button>
+    </div>
+
+    <div class="row g-3">
+        <!-- Pending / Confirmed -->
+        <div class="col-lg-4">
+            <div class="kds-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0 text-warning-emphasis">Queued</h5>
+                    <span class="badge bg-warning text-dark">{{ columns.pending|length }}</span>
+                </div>
+                {% for o in columns.pending %}
+                <div class="kds-ticket p-3 mb-3 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold">{{ o.order_number }}</span>
+                        <span class="badge bg-dark">{{ o.table.table_number if o.table else 'Takeaway' }}</span>
+                    </div>
+                    <ul class="list-unstyled small mb-2">
+                        {% for item in o.items %}
+                        <li class="py-1 border-bottom d-flex justify-content-between">
+                            <span><strong>{{ item.quantity }}&times;</strong> {{ item.menu_item.name if item.menu_item else 'Item' }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% if o.notes %}<div class="small text-danger mb-2"><i class="bi bi-exclamation-circle me-1"></i>{{ o.notes }}</div>{% endif %}
+                    <form method="POST" action="{{ url_for('main.order_update_status', order_id=o.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="status" value="preparing">
+                        <button type="submit" class="btn btn-sm btn-primary w-100">Start Preparing &rarr;</button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="text-center text-muted small py-5">No queued tickets</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Preparing -->
+        <div class="col-lg-4">
+            <div class="kds-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0 text-primary">Preparing</h5>
+                    <span class="badge bg-primary">{{ columns.preparing|length }}</span>
+                </div>
+                {% for o in columns.preparing %}
+                <div class="kds-ticket preparing p-3 mb-3 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold">{{ o.order_number }}</span>
+                        <span class="badge bg-dark">{{ o.table.table_number if o.table else 'Takeaway' }}</span>
+                    </div>
+                    <ul class="list-unstyled small mb-2">
+                        {% for item in o.items %}
+                        <li class="py-1 border-bottom"><strong>{{ item.quantity }}&times;</strong> {{ item.menu_item.name if item.menu_item else 'Item' }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% if o.notes %}<div class="small text-danger mb-2"><i class="bi bi-exclamation-circle me-1"></i>{{ o.notes }}</div>{% endif %}
+                    <form method="POST" action="{{ url_for('main.order_update_status', order_id=o.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="status" value="ready">
+                        <button type="submit" class="btn btn-sm btn-success w-100">Mark Ready &check;</button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="text-center text-muted small py-5">Nothing cooking right now</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Ready -->
+        <div class="col-lg-4">
+            <div class="kds-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0 text-success">Ready to Serve</h5>
+                    <span class="badge bg-success">{{ columns.ready|length }}</span>
+                </div>
+                {% for o in columns.ready %}
+                <div class="kds-ticket ready p-3 mb-3 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold">{{ o.order_number }}</span>
+                        <span class="badge bg-dark">{{ o.table.table_number if o.table else 'Takeaway' }}</span>
+                    </div>
+                    <ul class="list-unstyled small mb-2">
+                        {% for item in o.items %}
+                        <li class="py-1 border-bottom"><strong>{{ item.quantity }}&times;</strong> {{ item.menu_item.name if item.menu_item else 'Item' }}</li>
+                        {% endfor %}
+                    </ul>
+                    <form method="POST" action="{{ url_for('main.order_update_status', order_id=o.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="status" value="served">
+                        <button type="submit" class="btn btn-sm btn-outline-success w-100">Mark Served</button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="text-center text-muted small py-5">All caught up!</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>setTimeout(() => location.reload(), 30000);</script>
+{% endblock %}

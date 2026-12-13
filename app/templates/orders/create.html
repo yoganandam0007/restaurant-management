@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}New Order{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 fw-bold mb-0">Take New Order</h1>
+        <a href="{{ url_for('main.orders_list') }}" class="btn btn-outline-secondary btn-sm">&larr; Back to Orders</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card-clean p-3 mb-3">
+                <input type="text" id="dishSearch" class="form-control" placeholder="Search menu items to add...">
+            </div>
+            <div class="row g-2" id="menuGrid">
+                {% for item in menu_items %}
+                <div class="col-md-6 dish-card" data-name="{{ item.name|lower }} {{ item.category.name|lower }}">
+                    <div class="card-clean p-3 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="fw-bold">{{ item.name }}</div>
+                                <span class="fw-bold text-brand">{{ restaurant.currency }}{{ '%.2f'|format(item.price) }}</span>
+                            </div>
+                            <div class="small text-muted">{{ item.category.name }} &middot; {% if item.is_vegetarian %}Veg{% else %}Non-Veg{% endif %}</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-brand mt-2 add-item-btn"
+                                data-id="{{ item.id }}"
+                                data-name="{{ item.name }}"
+                                data-price="{{ item.price }}">
+                            <i class="bi bi-plus-lg me-1"></i>Add
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <form method="POST" class="card-clean p-4 sticky-top" style="top: 76px;" id="orderForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <h5 class="fw-bold mb-3"><i class="bi bi-bag-check me-2 text-brand"></i>Order Summary</h5>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold mb-1">Table</label>
+                        <select name="table_id" class="form-select form-select-sm">
+                            <option value="">Takeaway</option>
+                            {% for t in tables %}
+                            <option value="{{ t.id }}">{{ t.table_number }} ({{ t.capacity }} seats)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold mb-1">Customer</label>
+                        <select name="customer_id" class="form-select form-select-sm">
+                            <option value="">Walk-in Guest</option>
+                            {% for c in customers %}
+                            <option value="{{ c.id }}">{{ c.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div id="cartItems" class="mb-3">
+                    <div class="text-center text-muted small py-4 border rounded-3" id="emptyCartMsg">
+                        Click "Add" on dishes to build the order.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold mb-1">Kitchen Notes</label>
+                    <textarea name="notes" class="form-control form-control-sm" rows="2" placeholder="Less spicy, serve together..."></textarea>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center py-2 border-top mb-3">
+                    <span class="fw-semibold">Subtotal</span>
+                    <span class="h5 fw-bold text-brand mb-0" id="cartTotal">{{ restaurant.currency }}0.00</span>
+                </div>
+
+                <button type="submit" class="btn btn-brand w-100 py-2 fw-semibold" id="submitOrderBtn" disabled>
+                    Place Order &amp; Send to Kitchen
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const currency = "{{ restaurant.currency }}";
+const cart = new Map();
+const cartEl = document.getElementById('cartItems');
+const totalEl = document.getElementById('cartTotal');
+const submitBtn = document.getElementById('submitOrderBtn');
+
+function renderCart() {
+    if (cart.size === 0) {
+        cartEl.innerHTML = '<div class="text-center text-muted small py-4 border rounded-3">Click "Add" on dishes to build the order.</div>';
+        totalEl.textContent = currency + '0.00';
+        submitBtn.disabled = true;
+        return;
+    }
+    let html = '';
+    let total = 0;
+    cart.forEach((item, id) => {
+        const sub = item.price * item.qty;
+        total += sub;
+        html += `
+        <div class="d-flex align-items-center justify-content-between gap-2 border-bottom py-2">
+            <input type="hidden" name="item_id[]" value="${id}">
+            <input type="hidden" name="instructions[]" value="">
+            <div class="flex-grow-1">
+                <div class="fw-semibold small">${item.name}</div>
+                <div class="text-muted small">${currency}${item.price.toFixed(2)} each</div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="changeQty(${id}, -1)">-</button>
+                <input type="number" name="quantity[]" value="${item.qty}" min="1" class="form-control form-control-sm text-center" style="width:52px;" readonly>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="changeQty(${id}, 1)">+</button>
+            </div>
+            <div class="fw-semibold small text-end" style="min-width:68px;">${currency}${sub.toFixed(2)}</div>
+        </div>`;
+    });
+    cartEl.innerHTML = html;
+    totalEl.textContent = currency + total.toFixed(2);
+    submitBtn.disabled = false;
+}
+
+window.changeQty = function(id, delta) {
+    const item = cart.get(id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) cart.delete(id);
+    renderCart();
+};
+
+document.querySelectorAll('.add-item-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.id);
+        const name = btn.dataset.name;
+        const price = Number(btn.dataset.price);
+        if (cart.has(id)) {
+            cart.get(id).qty += 1;
+        } else {
+            cart.set(id, { name, price, qty: 1 });
+        }
+        renderCart();
+    });
+});
+
+document.getElementById('dishSearch').addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase().trim();
+    document.querySelectorAll('.dish-card').forEach(card => {
+        card.style.display = card.dataset.name.includes(q) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

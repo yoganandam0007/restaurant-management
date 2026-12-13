@@ -1,0 +1,185 @@
+:root {
+    --brand-primary: #9a3412;
+    --brand-primary-hover: #7c2d12;
+    --brand-accent: #f97316;
+    --brand-soft: #fff7ed;
+    --surface-bg: #f8f7f5;
+    --text-dark: #1c1917;
+    --text-muted: #57534e;
+    --border-soft: #e7e5e4;
+}
+
+body {
+    background-color: var(--surface-bg);
+    color: var(--text-dark);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.navbar-brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+.navbar-custom {
+    background: #1c1917;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.navbar-custom .nav-link {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-custom .nav-link:hover,
+.navbar-custom .nav-link.active {
+    color: #fff;
+    background-color: rgba(249, 115, 22, 0.18);
+}
+
+.btn-brand {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #fff;
+}
+
+.btn-brand:hover {
+    background-color: var(--brand-primary-hover);
+    border-color: var(--brand-primary-hover);
+    color: #fff;
+}
+
+.btn-outline-brand {
+    color: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+
+.btn-outline-brand:hover {
+    background-color: var(--brand-primary);
+    color: #fff;
+}
+
+.text-brand {
+    color: var(--brand-primary) !important;
+}
+
+.bg-brand-soft {
+    background-color: var(--brand-soft) !important;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #1c1917 0%, #431407 55%, #9a3412 100%);
+    color: #fff;
+    padding: 4.5rem 0;
+    border-radius: 0 0 28px 28px;
+}
+
+.hero-badge {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fed7aa;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    display: inline-block;
+}
+
+/* Cards */
+.card-clean {
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    background: #fff;
+}
+
+.card-clean.hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+}
+
+.kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+/* Table Floor Grid */
+.table-tile {
+    border-radius: 14px;
+    border: 2px solid var(--border-soft);
+    background: #fff;
+    transition: transform 0.15s ease;
+}
+
+.table-tile:hover {
+    transform: translateY(-2px);
+}
+
+.table-tile.status-available { border-color: #16a34a; background: #f0fdf4; }
+.table-tile.status-booked { border-color: #2563eb; background: #eff6ff; }
+.table-tile.status-occupied { border-color: #dc2626; background: #fef2f2; }
+.table-tile.status-reserved { border-color: #d97706; background: #fffbeb; }
+
+/* Kitchen Display */
+.kds-column {
+    background: #efede9;
+    border-radius: 16px;
+    padding: 1rem;
+    min-height: 60vh;
+}
+
+.kds-ticket {
+    border-left: 5px solid var(--brand-accent);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.kds-ticket.preparing { border-left-color: #2563eb; }
+.kds-ticket.ready { border-left-color: #16a34a; }
+
+/* Dietary badges */
+.badge-veg { background: #dcfce7; color: #166534; }
+.badge-nonveg { background: #fee2e2; color: #991b1b; }
+.badge-vegan { background: #d1fae5; color: #065f46; }
+.badge-gf { background: #fef3c7; color: #92400e; }
+
+.footer-custom {
+    background: #1c1917;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.9rem;
+}
+
+@media print {
+    .no-print, .navbar, .footer-custom, .alert {
+        display: none !important;
+    }
+    body {
+        background: #fff !important;
+    }
+    .card-clean {
+        border: none !important;
+        box-shadow: none !important;
+    }
+}

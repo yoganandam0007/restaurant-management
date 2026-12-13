@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Book a Table{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="card-clean p-4 p-md-5 mx-auto" style="max-width: 720px;">
+        <h1 class="h3 fw-bold mb-1">Reserve a Table</h1>
+        <p class="text-muted small mb-4">Choose your preferred date, time, table, and party size.</p>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            {% if current_user.is_authenticated and customers %}
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Existing Customer (optional)</label>
+                <select name="customer_id" id="existingCustomer" class="form-select">
+                    <option value="">— Create new guest below —</option>
+                    {% for c in customers %}
+                    <option value="{{ c.id }}">{{ c.full_name }} ({{ c.phone }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <div id="newGuestFields" class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">First Name *</label>
+                    <input type="text" name="first_name" class="form-control" placeholder="Aarav">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Last Name</label>
+                    <input type="text" name="last_name" class="form-control" placeholder="Sharma">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Phone *</label>
+                    <input type="tel" name="phone" class="form-control" placeholder="9876543210">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="guest@example.com">
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Date *</label>
+                    <input type="date" name="booking_date" class="form-control" required value="{{ default_date }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Time *</label>
+                    <input type="time" name="booking_time" class="form-control" required value="19:30">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Guests *</label>
+                    <input type="number" name="number_of_guests" class="form-control" required min="1" max="20" value="2">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Select Table *</label>
+                    <select name="table_id" class="form-select" required>
+                        {% for t in tables %}
+                        <option value="{{ t.id }}">
+                            Table {{ t.table_number }} — Up to {{ t.capacity }} guests ({{ t.location }}) [{{ t.status|capitalize }}]
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Special Requests</label>
+                    <textarea name="special_requests" class="form-control" rows="2" placeholder="Window seat, birthday cake, high chair, allergies..."></textarea>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-brand px-4 py-2 fw-semibold">Confirm Reservation</button>
+                <a href="{{ url_for('main.bookings_list') if current_user.is_authenticated else url_for('main.index') }}" class="btn btn-outline-secondary py-2">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const sel = document.getElementById('existingCustomer');
+const fields = document.getElementById('newGuestFields');
+if (sel && fields) {
+    sel.addEventListener('change', () => {
+        fields.style.display = sel.value ? 'none' : '';
+    });
+}
+</script>
+{% endblock %}

@@ -126,6 +126,28 @@ pytest -v
 
 ---
 
+## 📸 Screenshots
+
+| Home | Menu |
+| :---: | :---: |
+| ![Home](screenshots/01_home_desktop.png) | ![Menu](screenshots/02_menu_desktop.png) |
+
+| Dashboard | Table Floor Grid |
+| :---: | :---: |
+| ![Dashboard](screenshots/05_dashboard.png) | ![Tables](screenshots/06_tables.png) |
+
+| Kitchen Display (KDS) | Billing & Invoices |
+| :---: | :---: |
+| ![Kitchen Display](screenshots/09_kitchen_display.png) | ![Billing](screenshots/10_billing.png) |
+
+| Reports & Analytics | Mobile View |
+| :---: | :---: |
+| ![Reports](screenshots/11_reports.png) | ![Mobile Home](screenshots/12_home_mobile.png) |
+
+*(All 13 desktop & mobile screenshots are available in the [`screenshots/`](screenshots/) folder.)*
+
+---
+
 ## 📤 Internship Submission Link
 
 Submit and view task details at: https://www.freeinternships.in/blog/

@@ -6,7 +6,7 @@ A complete, full-stack **Restaurant Management System** built with **Flask**, **
 - **Student Code:** `DAS-HR-001`
 - **Domain:** Hospitality / Restaurant
 - **Live Website:** https://restaurant-management-system-4998.onrender.com
-- **YouTube Demo:** https://youtu.be/eSAd9xpyv7Y
+- **YouTube Demo:** https://youtu.be/PHZu0TXPlpY
 - **Task Link:** https://www.freeinternships.in/blog/
 
 ---
